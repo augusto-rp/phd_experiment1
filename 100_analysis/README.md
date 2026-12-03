@@ -11,6 +11,8 @@ This is a message as much for the reader as it is for me:
 So don't look much into the results!!
 
 
+Part of the goal of this 
+
 
 # Some thoughts about the results
 
@@ -18,3 +20,6 @@ So don't look much into the results!!
 This is something that should be solved when conducting the final experiment as 45 deleted records out of 139 (32%) is unacceptable
 
 - The MSTAT-II scale doesn't seem to be working, might be important to reconsider whether to use it or not. Deleting it would reduce time before the actual manipulation. It is mentioned in the pregister, but, how much sense does it make including it just because of it even if the scale doesn't have a statistically sound behavior?
+
+- The scale of Political Cynicism seems to be  working fine (base on a EFA). I used Rijkhoff's 6 items and 2 Patty et al's items that worked in the previous pilot.
+> The 8-item cynicism scale showed excellent internal consistency (Cronbach's α = .94, 95% CI [.92, .96]; McDonald's ω_total = .94, bootstrapped 95% CI [.90, .94]). Corrected item-total correlations ranged from .63 to .92. A one-factor solution was supported by parallel analysis and explained 68% of the variance, with all loadings ≥ .65 and excellent fit (RMSR =

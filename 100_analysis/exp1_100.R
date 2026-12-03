@@ -126,6 +126,10 @@ fun_s_np<-c("CQ19_01","CQ20_01","CQ21_01","CQ22_01","CQ23_01","CQ24_01")
 
 # Creation of composed variables ------------------------------------------
 
+
+
+
+
 # Creating OA towards lw
 data <- data %>%
   mutate(ao_lw = ((AO03_01 + AO04_01) / 2) - abs(AO03_01 - AO04_01))
@@ -555,6 +559,27 @@ cor.matrix(cinismo, method="spearman",alpha=0.05, p.adj="bonferroni",print=c ("c
 # the correct one is using spearman
 
 
+# Exploratory Factor Analysis
+library(MVN)
+
+cor_cy<-cor(cinismo[, !names(cinismo) %in% "id_pol"], use = "complete.obs")
+
+KMO(cor_cy)
+cortest.bartlett(cor_cy, n = 94)
+mvn(cinismo, mvn_test =c("mardia"))
+
+ex_cy<-fa(cor_cy, fm="pa", rotate="none", factors=1)
+ex_cy
+ex_cy$CFI 
+
+psych:fa.parallel(cor_cy, n.obs = 94, fa="both", fm="pa", cor="poly")
+psych::omega(cor_cy,nfactors=1, fm="pa", n.iter = 10, n.obs = 94)
+
+psych::alpha(cinismo[,!names(cinismo) %in% "id_pol"])
+
+
+# Ceiling effects are moderate: items 01, 06, and 08 have 38–40% of responses at the maximum (7). This is consistent with the negative skew you already documented. It is worth noting in limitations but does not invalidate the scale.
+
 # Comparision of mean overall cynicism based on ideological group
 data %>%
   group_by(id_pol) %>%
@@ -703,6 +728,10 @@ data %>%
 
   # Participants per condition (humor/serious)
 table(data$AS02) #1 IS HUMOR
+
+  # Lets see number of partipants of X id_pol by condition
+
+table(data$AS02, data$id_pol) #almost double of rw in serious condition
 
 
   # Lets check if the distribution of ideological position (grouped) varies across conditions
@@ -868,7 +897,7 @@ df$topic_type <-as.factor(df$topic_type)  # 1 IS NON POLITICAL
 # I should define as baseline comparisions: serious, and non political
 
 df <- df %>%
-  mutate(AS02       = relevel(factor(AS02), ref = "2"), #setting serious as reference
+  mutate(AS02       = relevel(factor(AS02), ref = "2"), #setting serious as reference so then when setting contrasts is is -0.5
          topic_type = relevel(factor(topic_type), ref = "nonpolitical")) #setting nonpolitical as reference
 
 contrasts(df$AS02) <- c(-0.5, 0.5) 
@@ -883,8 +912,8 @@ summary(m1, ddf="Kenward-Roger")
 
 
 # intercept is the grand mean of all four cells
-# AS021 is the average effect of humor on OA
-# topic type the average difference between p and NP averaged across all conditions
+# AS021 is the average effect of humor on OA across P and NO
+# topic type the average difference between p and NP averaged across all conditions (H/S)
 # Interaction
 
 
@@ -945,6 +974,73 @@ summary(m2, ddf="Kenward-Roger")
 
 anova(m1, m2)
 
+
+# Including 
+m3 <- lmer(ambivalence ~ AS02* topic_type+id_pol + (topic_type | CASE), # 
+           data = df, REML = TRUE)
+
+summary(m3, ddf="Kenward-Roger")
+
+
+
+
+# playing -----------------------------------------------------------------
+
+
+# Dont pay much attention to this part, Im exploring some ways to use the oa questios to define implicit political preferences.
+
+
+###### Playing with creating omposed political identication variables 
+data <- data |>
+  dplyr::mutate(
+    V_rw = AO03_02 - AO04_02,
+    V_lw = AO03_01 - AO04_01,
+    I_rw = (AO03_02 + AO04_02) / 2,
+    I_lw = (AO03_01 + AO04_01) / 2,
+    oa_rw = I_rw - abs(AO03_02 - AO04_02),
+    oa_lw = I_lw - abs(AO03_01 - AO04_01),
+    pref = V_rw - V_lw,                 # -12 to +12, + = right
+    pref_z = pref / 12,                 # -1 to +1
+    d_pos = AO03_02 - AO03_01,
+    d_neg = AO04_01 - AO04_02,
+    intensity_mean = (I_rw + I_lw) / 2,
+    oa_pref = dplyr::case_when(pref > 0 ~ oa_rw, pref < 0 ~ oa_lw, TRUE ~ NA_real_)
+  )
+
+
+
+cor.test(nonali$d_neg, nonali$d_pos)
+
+
+#Lets explore just non aligned people
+
+nonali <- subset(data, id_pol == 3)
+
+nonali_0 <- subset(data, d_pos== 0)
+
+prop.table(table(data$id_pol, data$pref == 0), margin = 1)
+table(data$id_pol, sign(data$pref))
+
+table(nonali$pref)
+ggplot(nonali, aes(x = factor(pref))) +
+  geom_bar(fill = "#3182bd", color = "black", alpha = 0.8) +
+  theme_minimal() +
+  labs(
+    title = "Distribution of 'pref' (id_pol = 3)",
+    x = "Preference (pref)",
+    y = "Count"
+  ) +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.5)
+
+data$SD06_clean <- ifelse(data$SD06 == -1, NA, data$SD06)
+
+cor(data[, c("SD06_clean", "pref", "d_pos", "d_neg", "oa_rw", "oa_lw")],
+    use = "pairwise.complete.obs", method = "spearman")
+
+
+odd <- subset(data, id_pol == 3 & pref < 0)
+odd[, c("SD06", "AO03_02", "AO04_02", "AO03_01", "AO04_01", "pref", "oa_rw", "oa_lw")]
+(table(sign(data$d_pos), sign(data$d_neg)))
 
 
 
