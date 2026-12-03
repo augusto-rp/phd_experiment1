@@ -16,6 +16,7 @@ library(corrr)
 library(writexl)
 library(emmeans)
 library(purrr)
+library(MVN)
 
 
 
@@ -560,7 +561,7 @@ cor.matrix(cinismo, method="spearman",alpha=0.05, p.adj="bonferroni",print=c ("c
 
 
 # Exploratory Factor Analysis
-library(MVN)
+
 
 cor_cy<-cor(cinismo[, !names(cinismo) %in% "id_pol"], use = "complete.obs")
 
